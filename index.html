@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estado, Poder e Educação - Estudo Interativo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #16213e;
+            --accent: #e94560;
+            --accent-light: #ff6b6b;
+            --text: #eaeaea;
+            --text-muted: #a0a0a0;
+            --gold: #ffd700;
+            --gradient-1: #0f0f1e;
+            --gradient-2: #1a1a3e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--gradient-1) 0%, var(--gradient-2) 100%);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: 
+                radial-gradient(circle at 20% 50%, var(--accent) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, var(--gold) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, var(--accent-light) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 1rem 5%;
+            border-bottom: 1px solid rgba(233, 69, 96, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        nav.scrolled {
+            padding: 0.5rem 5%;
+            background: rgba(26, 26, 46, 0.98);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            position: relative;
+            padding: 0.5rem 0;
+            transition: color 0.3s;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 6rem 2rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-family: 'Crimson Text', serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-style: italic;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            margin: 0 auto 3rem;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+
+        .scroll-indicator svg {
+            width: 30px;
+            height: 30px;
+            stroke: var(--accent);
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
+            40% { transform: translateX(-50%) translateY(-10px); }
+            60% { transform: translateX(-50%) translateY(-5px); }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Sections */
+        section {
+            padding: 5rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-number {
+            font-family: 'Crimson Text', serif;
+            font-size: 5rem;
+            font-weight: 700;
+            color: rgba(233, 69, 96, 0.1);
+            line-height: 1;
+            margin-bottom: -2rem;
+        }
+
+        .section-title {
+            font-family: 'Crimson Text', serif;
+            font-size: 2.5rem;
+            color: var(--text);
+            margin-bottom: 1rem;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: var(--accent);
+        }
+
+        /* Authors Grid */
+        .authors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .author-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .author-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+
+        .author-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(233, 69, 96, 0.1);
+        }
+
+        .author-card:hover::before {
+            opacity: 1;
+        }
+
+        .author-name {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .author-role {
+            font-size: 0.85rem;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .author-description {
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* Concepts Timeline */
+        .concepts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .concept-item {
+            display: grid;
+            grid-template-columns: 100px 1fr;
+            gap: 2rem;
+            align-items: start;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border-left: 3px solid var(--accent);
+            transition: all 0.3s;
+        }
+
+        .concept-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(10px);
+        }
+
+        .concept-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .concept-content h3 {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.5rem;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        .concept-content p {
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        /* Education Impact */
+        .impact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+
+        .impact-card {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(233, 69, 96, 0.2);
+            border-radius: 16px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s;
+        }
+
+        .impact-card:nth-child(even) {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border-color: rgba(255, 215, 0, 0.2);
+        }
+
+        .impact-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .impact-card h3 {
+            font-family: 'Crimson Text', serif;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .impact-card p {
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .impact-number {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 3rem;
+            font-weight: 700;
+            color: rgba(233, 69, 96, 0.1);
+            font-family: 'Crimson Text', serif;
+        }
+
+        /* Provocative Question */
+        .provocation-section {
+            background: linear-gradient(135deg, rgba(233, 69, 96, 0.1) 0%, rgba(22, 33, 62, 0.8) 100%);
+            border-radius: 24px;
+            padding: 4rem;
+            margin: 4rem auto;
+            text-align: center;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .provocation-section::before {
+            content: '"';
+            position: absolute;
+            top: -2rem;
+            left: 2rem;
+            font-family: 'Crimson Text', serif;
+            font-size: 15rem;
+            color: rgba(233, 69, 96, 0.05);
+            line-height: 1;
+        }
+
+        .provocation-label {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+
+        .provocation-text {
+            font-family: 'Crimson Text', serif;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            line-height: 1.6;
+            color: var(--text);
+            font-style: italic;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .reflection-prompt {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .reflection-prompt h4 {
+            color: var(--accent-light);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .reflection-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 120px;
+            color: var(--text-muted);
+            font-style: italic;
+            cursor: text;
+            transition: all 0.3s;
+        }
+
+        .reflection-box:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .impact-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .concept-item {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .concept-icon {
+                margin: 0 auto;
+            }
+            
+            .provocation-section {
+                padding: 2rem;
+            }
+        }
+
+        /* Intersection Observer Animations */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-light);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <nav id="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                Estado & Educação
+            </a>
+            <ul class="nav-links">
+                <li><a href="#autores">Autores</a></li>
+                <li><a href="#conceitos">Conceitos</a></li>
+                <li><a href="#educacao">Educação</a></li>
+                <li><a href="#provocacao">Questão</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Teoria do Estado e suas Implicações na Educação</h1>
+            <p class="subtitle">Uma análise crítica sobre poder, burocracia e exclusão</p>
+            <p class="hero-description">
+                Explorando as contribuições de Bobbio, Weber, Gramsci, Mbembe e os contratualistas 
+                para compreender como o Estado molda as instituições educacionais.
+            </p>
+        </div>
+        <div class="scroll-indicator" onclick="document.getElementById('autores').scrollIntoView({behavior: 'smooth'})">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M7 13l5 5 5-5M7 6l5 5 5-5"/>
+            </svg>
+        </div>
+    </header>
+
+    <section id="autores">
+        <div class="section-header fade-in">
+            <div class="section-number">01</div>
+            <h2 class="section-title">Autores Citados</h2>
+        </div>
+        
+        <div class="authors-grid">
+            <div class="author-card fade-in">
+                <h3 class="author-name">Norberto Bobbio</h3>
+                <div class="author-role">Teórico Político</div>
+                <p class="author-description">
+                    Analisa os traços essenciais do Estado, destacando a territorialidade e a impessoalidade 
+                    como características definidoras da modernidade política.
+                </p>
+            </div>
+
+            <div class="author-card fade-in">
+                <h3 class="author-name">Contratualistas</h3>
+                <div class="author-role">Hobbes, Locke & Rousseau</div>
+                <p class="author-description">
+                    Discutem a abdicação do poder individual em prol de uma força política (o governante) 
+                    para garantir direitos naturais e a transição do estado de natureza.
+                </p>
+            </div>
+
+            <div class="author-card fade-in">
+                <h3 class="author-name">Max Weber</h3>
+                <div class="author-role">Sociólogo Alemão</div>
+                <p class="author-description">
+                    Define o Estado pelo monopólio do uso legítimo da força física e analisa a burocracia 
+                    estatal como estrutura racional-legal de dominação.
+                </p>
+            </div>
+
+            <div class="author-card fade-in">
+                <h3 class="author-name">Antônio Gramsci</h3>
+                <div class="author-role">Filósofo Marxista</div>
+                <p class="author-description">
+                    Reflete sobre o papel do Estado na reprodução de desigualdades e na dominação por elites, 
+                    introduzindo o conceito de hegemonia cultural.
+                </p>
+            </div>
+
+            <div class="author-card fade-in">
+                <h3 class="author-name">Achille Mbembe</h3>
+                <div class="author-role">Filósofo Pós-Colonial</div>
+                <p class="author-description">
+                    Apresenta o conceito de necropolítica, onde o Estado exerce o poder de decidir 
+                    quem deve viver e quem deve morrer, controlando corpos específicos.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="conceitos">
+        <div class="section-header fade-in">
+            <div class="section-number">02</div>
+            <h2 class="section-title">Ideias e Conceitos Centrais</h2>
+        </div>
+
+        <div class="concepts-container">
+            <div class="concept-item fade-in">
+                <div class="concept-icon">🗺️</div>
+                <div class="concept-content">
+                    <h3>Territorialidade e Impessoalidade</h3>
+                    <p>
+                        O Estado moderno define-se por fronteiras delimitadas e por um comando político 
+                        burocratizado e impessoal, distanciando-se do caráter privado e religioso do 
+                        período absolutista. A administração pública deve agir sob princípios de igualdade 
+                        e neutralidade.
+                    </p>
+                </div>
+            </div>
+
+            <div class="concept-item fade-in">
+                <div class="concept-icon">🤝</div>
+                <div class="concept-content">
+                    <h3>Contrato Social</h3>
+                    <p>
+                        A transição do "estado de natureza" para a sociedade civil ocorre quando os indivíduos 
+                        entregam parte de sua liberdade ao Estado em troca da proteção de direitos fundamentais 
+                        como vida, liberdade e propriedade.
+                    </p>
+                </div>
+            </div>
+
+            <div class="concept-item fade-in">
+                <div class="concept-icon">⚔️</div>
+                <div class="concept-content">
+                    <h3>Monopólio da Violência Legítima</h3>
+                    <p>
+                        Segundo a visão weberiana, o Estado é a única instituição com o direito reconhecido 
+                        de utilizar a força física para manter a ordem dentro de seu território, tornando-se 
+                        o árbitro último da coerção.
+                    </p>
+                </div>
+            </div>
+
+            <div class="concept-item fade-in">
+                <div class="concept-icon">🏛️</div>
+                <div class="concept-content">
+                    <h3>Burocracia</h3>
+                    <p>
+                        Estrutura de divisão do trabalho composta por funcionários técnicos que devem agir 
+                        sob princípios de igualdade e impessoalidade no atendimento à população, garantindo 
+                        a racionalização da administração pública.
+                    </p>
+                </div>
+            </div>
+
+            <div class="concept-item fade-in">
+                <div class="concept-icon">💀</div>
+                <div class="concept-content">
+                    <h3>Necropolítica</h3>
+                    <p>
+                        O uso do poder estatal para decidir quem deve viver e quem deve morrer, muitas vezes 
+                        através do encarceramento em massa ou da negação de cidadania a grupos marginalizados, 
+                        produzindo "morte social" e exclusão.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="educacao">
+        <div class="section-header fade-in">
+            <div class="section-number">03</div>
+            <h2 class="section-title">Consequências para a Educação</h2>
+        </div>
+
+        <div class="impact-grid">
+            <div class="impact-card fade-in">
+                <span class="impact-number">01</span>
+                <h3>Educação como Direito Natural</h3>
+                <p>
+                    Sob a ótica contratualista, o Estado deve garantir a proteção e o desenvolvimento dos cidadãos; 
+                    a educação pública surge como um mecanismo dessa proteção e integração social, cumprindo o 
+                    pacto de garantia de direitos.
+                </p>
+            </div>
+
+            <div class="impact-card fade-in">
+                <span class="impact-number">02</span>
+                <h3>Impessoalidade e Concursos</h3>
+                <p>
+                    A burocratização weberiana reflete-se na organização das escolas e na carreira docente, 
+                    que deve ser acessada por mérito e igualdade, servindo ao interesse público e não a 
+                    interesses privados ou religiosos.
+                </p>
+            </div>
+
+            <div class="impact-card fade-in">
+                <span class="impact-number">03</span>
+                <h3>Aparelho de Hegemonia</h3>
+                <p>
+                    Na perspectiva gramsciana, a escola pode atuar como um espaço onde o Estado reproduz a 
+                    ideologia das elites, mas também como um campo de disputa para a construção de uma nova 
+                    consciência social e transformação.
+                </p>
+            </div>
+
+            <div class="impact-card fade-in">
+                <span class="impact-number">04</span>
+                <h3>Exclusão e Necropolítica</h3>
+                <p>
+                    A negação de políticas públicas e de qualidade educacional em periferias pode ser lida 
+                    como uma forma de "morte social" e negação da cidadania, alinhando-se ao controle de 
+                    indivíduos marginalizados descrito por Mbembe.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="provocacao" class="provocation-section fade-in">
+        <span class="provocation-label">Questão Provocativa</span>
+        <p class="provocation-text">
+            "Se o Estado moderno se fundamenta na impessoalidade e na garantia de direitos iguais a todos 
+            os cidadãos, como a escola pode evitar tornar-se apenas um braço da 'necropolítica' que 
+            naturaliza a exclusão e a morte simbólica de jovens em territórios marginalizados?"
+        </p>
+        
+        <div class="reflection-prompt">
+            <h4>🤔 Espaço para Reflexão</h4>
+            <div class="reflection-box" contenteditable="true" placeholder="Clique aqui para escrever suas reflexões sobre esta questão...">
+                Clique aqui para escrever suas reflexões sobre esta questão...
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>Estudo Interativo sobre Teoria do Estado e Educação • 2025</p>
+        <p style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.6;">
+            Baseado em contribuições de Bobbio, Weber, Gramsci, Mbembe e teóricos contratualistas
+        </p>
+    </footer>
+
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Smooth scroll for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
+
+        // Interactive cards - subtle tilt effect
+        document.querySelectorAll('.author-card, .impact-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = (y - centerY) / 20;
+                const rotateY = (centerX - x) / 20;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-5px)`;
+            });
+            
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateY(0)';
+            });
+        });
+
+        // Reflection box interaction
+        const reflectionBox = document.querySelector('.reflection-box');
+        reflectionBox.addEventListener('focus', function() {
+            if (this.textContent.includes('Clique aqui para escrever')) {
+                this.textContent = '';
+                this.style.color = 'var(--text)';
+                this.style.fontStyle = 'normal';
+            }
+        });
+
+        reflectionBox.addEventListener('blur', function() {
+            if (this.textContent.trim() === '') {
+                this.textContent = 'Clique aqui para escrever suas reflexões sobre esta questão...';
+                this.style.color = 'var(--text-muted)';
+                this.style.fontStyle = 'italic';
+            }
+        });
+
+        // Parallax effect for hero background
+        window.addEventListener('scroll', () => {
+            const scrolled = window.pageYOffset;
+            const parallax = document.querySelector('.bg-animation');
+            parallax.style.transform = `translateY(${scrolled * 0.5}px)`;
+        });
+    </script>
+</body>
+</html>
